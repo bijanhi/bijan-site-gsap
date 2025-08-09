@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import React, { useEffect, useRef } from 'react';
 
 const NAVY = '#0a2540';
 const ORANGE = '#ff6a00';
@@ -49,18 +50,10 @@ function Header() {
           </span>
         </a>
         <nav className="hidden md:flex items-center gap-6 text-sm">
-          <a href="#services" className="hover:opacity-70">
-            Services
-          </a>
-          <a href="#proof" className="hover:opacity-70">
-            Proof
-          </a>
-          <a href="#process" className="hover:opacity-70">
-            Process
-          </a>
-          <a href="#cta" className="hover:opacity-70">
-            Contact
-          </a>
+          <a href="#services" className="hover:opacity-70">Services</a>
+          <a href="#proof" className="hover:opacity-70">Proof</a>
+          <a href="#process" className="hover:opacity-70">Process</a>
+          <a href="#cta" className="hover:opacity-70">Contact</a>
           <BookingButton size="sm" />
         </nav>
         <div className="md:hidden">
@@ -82,12 +75,30 @@ function BookingButton({ size = 'default' }: { size?: 'sm' | 'default' }) {
 }
 
 function Hero() {
+  const unicornRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!window.UnicornStudio) {
+      window.UnicornStudio = { isInitialized: false };
+      const script = document.createElement('script');
+      script.src = "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.29/dist/unicornStudio.umd.js";
+      script.onload = () => {
+        if (!window.UnicornStudio.isInitialized) {
+          window.UnicornStudio.init();
+          window.UnicornStudio.isInitialized = true;
+        }
+      };
+      document.head.appendChild(script);
+    }
+  }, []);
+
   return (
     <section
       className="relative overflow-hidden border-b border-slate-200"
       style={{ background: 'linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%)' }}
     >
       <div className="max-w-6xl mx-auto px-4 py-20 grid md:grid-cols-2 gap-10 items-center">
+        {/* LEFT SIDE */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <h1 className="font-serif text-4xl md:text-5xl leading-tight" style={{ color: NAVY }}>
             I turn founders into names people recognize.
@@ -115,43 +126,15 @@ function Hero() {
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.1 }}>
-          <div className="relative aspect-[4/3] rounded-2xl shadow-sm bg-slate-100 overflow-hidden">
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `radial-gradient(600px 220px at 30% 30%, ${ORANGE}15, transparent),
-                             radial-gradient(600px 220px at 80% 70%, ${NAVY}12, transparent)`,
-              }}
-            />
-            <div className="absolute bottom-4 left-4 right-4">
-              <Card className="rounded-2xl border-none shadow-md">
-                <CardHeader>
-                  <CardTitle className="text-base">Signature Deliverables</CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 gap-3 text-sm">
-                  <Chip icon={<FileText className="h-4 w-4" />} label="Weekly newsletter" />
-                  <Chip icon={<Linkedin className="h-4 w-4" />} label="LinkedIn + X posts" />
-                  <Chip icon={<Inbox className="h-4 w-4" />} label="Email campaigns" />
-                  <Chip icon={<Layout className="h-4 w-4" />} label="Opt-in + landing pages" />
-                  <Chip icon={<PlayCircle className="h-4 w-4" />} label="YouTube community posts" />
-                  <Chip icon={<PenTool className="h-4 w-4" />} label="VSL scripting" />
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </motion.div>
+        {/* RIGHT SIDE - Unicorn Studio embed */}
+        <div
+          ref={unicornRef}
+          data-us-project="dYe8PCFhI5TIaL7WXsFv"
+          style={{ width: '100%', height: '400px', minWidth: '320px', borderRadius: '1rem', overflow: 'hidden' }}
+          className="shadow-lg"
+        />
       </div>
     </section>
-  );
-}
-
-function Chip({ icon, label }: { icon: React.ReactNode; label: string }) {
-  return (
-    <div className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 bg-white">
-      {icon}
-      <span>{label}</span>
-    </div>
   );
 }
 
@@ -338,20 +321,16 @@ function Footer() {
         <div className="text-sm text-slate-600">© {new Date().getFullYear()} Bijan Izadi</div>
         <div className="flex items-center gap-4 text-sm">
           <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" className="hover:opacity-70 inline-flex items-center gap-1">
-            <Linkedin className="h-4 w-4" />
-            LinkedIn
+            <Linkedin className="h-4 w-4" /> LinkedIn
           </a>
           <a href="https://x.com" target="_blank" rel="noreferrer" className="hover:opacity-70 inline-flex items-center gap-1">
-            <Twitter className="h-4 w-4" />
-            X
+            <Twitter className="h-4 w-4" /> X
           </a>
           <a href="mailto:hello@atbijan.com" className="hover:opacity-70 inline-flex items-center gap-1">
-            <Mail className="h-4 w-4" />
-            Email
+            <Mail className="h-4 w-4" /> Email
           </a>
         </div>
       </div>
     </footer>
   );
 }
-
